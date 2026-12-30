@@ -36,7 +36,7 @@ public class Note extends DelegationService {
   private Notification.Builder base(Notification n, String ch) {
     CharSequence t = n.extras.getCharSequence(Notification.EXTRA_TITLE), b = n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT);
     if (b == null) b = n.extras.getCharSequence(Notification.EXTRA_TEXT);
-    return (O ? new Notification.Builder(this, ch) : new Notification.Builder(this).setPriority(Notification.PRIORITY_MAX)).setSmallIcon(R.drawable.n).setColor(0xFF174058).setContentTitle(t == null ? getString(R.string.app) : t).setContentText(b)
+    return (O ? new Notification.Builder(this, ch) : new Notification.Builder(this).setPriority(Notification.PRIORITY_MAX)).setSmallIcon(R.drawable.m).setColor(0xFF174058).setContentTitle(t == null ? getString(R.string.app) : t).setContentText(b)
         .setContentIntent(n.contentIntent).setDeleteIntent(n.deleteIntent).setVisibility(Notification.VISIBILITY_PUBLIC).setShowWhen(true);
   }
 

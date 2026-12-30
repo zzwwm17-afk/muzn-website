@@ -24,7 +24,7 @@
     </activity>
     <!-- إشعارات الموقع يسلّمها كروم لهذه الخدمة بعد التحقق من ملكية الموقع -->
     <service android:name=".Note" android:exported="true">
-      <meta-data android:name="android.support.customtabs.trusted.SMALL_ICON" android:resource="@drawable/n"/>
+      <meta-data android:name="android.support.customtabs.trusted.SMALL_ICON" android:resource="@drawable/m"/>
       <intent-filter><action android:name="android.support.customtabs.trusted.TRUSTED_WEB_ACTIVITY_SERVICE"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
     </service>
     <activity android:name=".Call" android:exported="false" android:theme="@style/S" android:showWhenLocked="true" android:turnScreenOn="true" android:launchMode="singleInstance" android:excludeFromRecents="true" android:taskAffinity="" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"/>

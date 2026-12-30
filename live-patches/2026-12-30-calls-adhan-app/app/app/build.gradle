@@ -1,7 +1,7 @@
 plugins { id 'com.android.application' }
 android {
   namespace 'com.maeenalmuzn.screen'; compileSdk 36
-  defaultConfig { applicationId 'com.maeenalmuzn.screen'; minSdk 23; targetSdk 35; versionCode 2; versionName '2.0' }
+  defaultConfig { applicationId 'com.maeenalmuzn.screen'; minSdk 23; targetSdk 35; versionCode 3; versionName "2.1" }
   signingConfigs { r { storeFile file(System.getenv('KEYSTORE')); storePassword System.getenv('KEYPASS'); keyAlias System.getenv('KEYALIAS'); keyPassword System.getenv('KEYPASS'); storeType 'PKCS12' } }
   buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'keep.pro'; signingConfig signingConfigs.r } }
   compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
