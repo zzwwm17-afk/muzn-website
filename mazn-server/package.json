@@ -1,0 +1,10 @@
+{
+  "name": "mazn-server",
+  "version": "1.0.0",
+  "description": "خادم موقع مقرأة مزن: روابط زاد المزن + دخول الإدارة",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "set-admin": "node set-admin.js", "test": "node --test test/server.test.js" },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED",
+  "private": true
+}
