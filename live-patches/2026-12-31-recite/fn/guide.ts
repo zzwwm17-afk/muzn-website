@@ -136,7 +136,7 @@ Deno.serve(async (req) => {
   // جواب أي نموذج يمر على الفلتر أيضًا، فإن لم ينجح جُرّب الذي بعده
   const one = async (m: string) => { const t = await raw(m); if (await bad(t) !== false) throw new Error(m + ' filtered'); console.log('ok', m, Date.now() - T0); return t; };
   // فحص داخلي لنموذج بعينه: لا يعمل إلا بالمفتاح الداخلي
-  let L = gw ? [...EXTRA, ...ORDER] : deep ? ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'cf:gpt', 'gemini-3.1-flash-lite', 'cf:llama'] : ORDER;
+  let L = gw ? [...EXTRA, ...ORDER] : deep || task ? ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'cf:gpt', 'gemini-3.1-flash-lite', 'cf:llama'] : ORDER;
   if (dry && ORDER.includes(String(b.only))) L = [String(b.only)];
   let won = '';
   const text = await new Promise<string>((res) => {
