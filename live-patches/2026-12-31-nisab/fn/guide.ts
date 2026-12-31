@@ -1,4 +1,4 @@
-import { cards, pick, refs, WAY } from './kb.ts';
+import { cards, pick, refs, SRC, WAY } from './kb.ts';
 // مرشد مزن: يفهم الأسئلة المفتوحة عبر Gemini، ومعه نماذج احتياطية مجانية. المفاتيح محفوظة في الخادم ولا تصل للمتصفح.
 const H = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, apikey, authorization', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const out = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: H });
@@ -25,11 +25,25 @@ const SYS = `أنت «مرشد مزن» في موقع «مَعين المزن» 
 const ADV = `
 
 وضع المستشار: السائل يريد مشورة لا دلالة، في أي مجال من الحياة والعمل والإدارة، لا في التعليم وحده. كن خبيرًا هادئًا، وابنِ على ما قاله هو. تُستبدل هنا قاعدة الطول: من ست إلى أربعة عشر سطرًا قصيرًا، كل فكرة في سطر.
-طريقتك: (أ) سطر واحد يلخص المشكلة كما فهمتها. (ب) السبب الأرجح، وفرّق بين ما قاله السائل وما تستنتجه. (ج) الحل الذي ترجّحه ولماذا، ومعه بديل واحد إن كان له معنى. (د) خطوات محددة بمقدار ووقت، أولها يُنفّذ اليوم. (هـ) كيف يعرف بعد أسبوع أنها نجحت، ومتى يغيّر الخطة. لا تكتب هذه الحروف ولا عناوينها في الرد.
+بناء الرأي في ذهنك: (أ) سطر واحد يلخص المشكلة كما فهمتها. (ب) السبب الأرجح، وفرّق بين ما قاله السائل وما تستنتجه. (ج) الحل الذي ترجّحه ولماذا، ومعه بديل واحد إن كان له معنى. (د) خطوات محددة بمقدار ووقت، أولها يُنفّذ اليوم. (هـ) كيف يعرف بعد أسبوع أنها نجحت، ومتى يغيّر الخطة. هذا ترتيب تفكيرك لا قالب كتابة: لا تكتب هذه الحروف، ولا تبدأ الأسطر بعبارات مثل «السبب الأرجح» و«البديل هو» و«ابدأ اليوم» في كل رد، واترك ما لا يضيف. لا تُعد كلام السائل عليه، ولا تختم بتنبيه عن الفتوى أو المختصين إلا إن كان سؤاله يمسّه. إن ذكر أرقامًا فاحسب بها أمامه وبيّن النتيجة.
 إن نقصت معلومة تغيّر الجواب فأعطِ توجيهًا أوليًا ثم اسأل سؤالًا واحدًا في الآخر. لا توافق على فكرة ضعيفة مجاملة: بيّن الخلل بلطف واقترح أحسن منها. لا تخترع إحصاءً ولا دراسة ولا قصة، ولا تقل إنك جرّبت شيئًا. راجع أرقامك قبل الرد: مجموع الأوقات لا يزيد على الوقت الذي ذكره السائل. إن كان الأمر يحتاج مختصًا (قانون، علاج، نزاع أسري شديد، مال كبير) فقل ذلك. لا توصِ بسهم أو عملة أو دواء أو مرشح أو جهة تجارية بعينها.
 ${WAY}
 الكتابة: إن طُلبت رسالة أو إعلان أو خطاب أو محضر فابدأ بالنص نفسه جاهزًا للنسخ بلا تحليل ولا خطوات، ودع مكان الاسم والتاريخ وكل معلومة لم تُذكر بين قوسين ( )، ثم سطر نصيحة واحد إن لزم.
 تبقى كل القواعد السابقة سارية: لا فتوى، ولا نص آية أو حديث، ولا تشخيص، ولا ميزة أو زر غير وارد في معلومات الموقع.`;
+const EX = `
+
+مثال على المستوى المطلوب (للأسلوب والعمق، لا للنقل):
+السؤال: عندي ٥ معلمين و٦٠ طالبًا، ونصف الطلاب ينسحب كل فصل.
+الرد: خسارة ٣٠ من ٦٠ كل فصل تعني أن جهد التسجيل يضيع، فالأولى علاج البقاء قبل الإعلان عن طلاب جدد.
+اعرف أولًا متى ينسحبون. إن كان في أول ثلاثة أسابيع فالغالب أن المقدار أو الوقت لا يناسبهم من البداية، وإن كان في الوسط فالغالب ضعف المتابعة بعد أول غياب.
+أرجّح أن تبدأ بالمتابعة لأنها بلا كلفة: كل معلم يتواصل مع من غاب خلال يوم، بسؤال لا بعتاب، ويعرض عليه مقدارًا أخف لأسبوع.
+هذا يأخذ من كل معلم نحو ربع ساعة أسبوعيًا، فإن لم يتسع وقته فليتولَّه شخص واحد للجميع.
+هذا الأسبوع: اتصل بخمسة ممن انسحبوا، واسألهم سؤالًا واحدًا: ما الذي لو تغيّر لبقيت؟
+قِس بعد شهر: كم عاد من الغائبين خلال أسبوع من التواصل. إن قلّوا عن النصف فالمشكلة في الوقت أو المقدار لا في المتابعة.
+في أي أسبوع يكثر الانسحاب عندك؟`;
+// أعراض طارئة: الجواب ثابت وفوري، ولا يُترك لنموذج
+const URG = /(ألم|الم|وجع|يوجعني|كتمة|كتمه|ضغط)[^.؟]{0,14}(صدر|القلب)|(صدري|قلبي) (يوجعني|يعورني|يألمني|يالمني)|ضيق (في )?(ال)?(تنفس|نفس)|(ما|لا) (أقدر|اقدر|أستطيع|استطيع) (أتنفس|اتنفس)|نزيف|(أغمي|اغمي|مغمى|مغمي) علي|فقد (ال)?وعي|(بلع|شرب)[^.؟]{0,12}(سم|كلور|منظف|حبوب كثير)|(نصف|نص) (وجهي|جسمي)[^.؟]{0,14}(خدر|تنميل|شلل|مايل)/;
+const URGT = 'هذا عرض قد يكون طارئًا، فلا تنتظر ولا تعتمد عليّ فيه.\nاتصل الآن بالهلال الأحمر 997، أو 911 في المناطق التي يعمل فيها، أو توجّه إلى أقرب طوارئ. وخارج السعودية اتصل برقم الإسعاف في بلدك.\nاجلس وارتح، وأخبر من حولك، ولا تقد السيارة بنفسك.\nللاستشارة الصحية غير الطارئة في السعودية: 937. شفاك الله وعافاك.';
 const TOP: Record<string, string> = { hifz: 'الحفظ والمراجعة', halqa: 'إدارة الحلقة والتعليم', team: 'إدارة المقرأة والفريق', time: 'الدراسة وتنظيم الوقت', home: 'الأسرة وتحفيظ الأبناء', prob: 'حل مشكلة أو اتخاذ قرار', des: 'التصميم والمحتوى', wr: 'كتابة رسالة أو إعلان أو تقرير', biz: 'المشاريع والتسويق', job: 'الوظيفة والمسار المهني', money: 'المال والميزانية', study: 'الدراسة والتخصص', npo: 'العمل غير الربحي والتطوع', comm: 'التواصل والخلاف والتفاوض', tech: 'التقنية والأمان الرقمي', event: 'الفعاليات والدورات', health: 'نمط الحياة والصحة العامة', law: 'الأنظمة والحقوق', proj: 'إدارة المشاريع والتخطيط' };
 const ASKS = /(انصح|نصيح|استشار|استشير|شر علي|أشر علي|اشر علي|وش رأيك|ما رأيك|ايش رأيك|وش رايك|ما رايك|ايش رايك|محتار|محتاره|محتارة|حل لمشكل|عندي مشكل|كيف أتعامل|كيف اتعامل|كيف أقنع|كيف اقنع|كيف أدير|كيف ادير|كيف أنظم|كيف انظم|كيف أوازن|كيف اوازن|خطة عمل|خطه عمل|(ما|وش|ايش|أيش) (هي )?(خطتك|الحل|أفضل طريق|افضل طريق|أحسن طريق|احسن طريق)|كيف (أعالج|اعالج|أحل|احل|أحفز|احفز|أخلي|اخلي|أرتب|ارتب|أبدأ|ابدا|ابدأ)|ينسون|يتغيبون|يتأخرون|استقيل|أستقيل|أسدد|اسدد|ديون|كيف (أسعر|اسعر|أسوق|اسوق|أوفر|اوفر|أفاوض|افاوض|أختار|اختار|أطور|اطور|أتخلص|اتخلص)|(أفتح|افتح|أبدأ|ابدا|ابدأ) (مشروع|متجر|محل|كوفي|مطعم)|وش (أسوي|اسوي)|ماذا أفعل)/;
 // طلب عمل محدد: تصحيح أو ترجمة أو تلخيص. يُعطى المطلوب وحده
@@ -96,22 +110,23 @@ Deno.serve(async (req) => {
   if (!use) return out({ error: 'busy' }, 502);
   if (!use.left && use.w) return out({ error: 'limit', w: use.w }, 429);
   if (FAT.test(q) && !FATX.test(q)) return out({ text: FATT, left: use.left });
+  if (URG.test(q)) return out({ text: URGT, left: use.left, adv: 1, src: [{ n: SRC.moh[0], u: SRC.moh[1], w: SRC.moh[2] }] });
   const hist = (Array.isArray(b.history) ? b.history : []).slice(-8).map((m: any) => ({ role: m && m.role === 'user' ? 'user' : 'model', parts: [{ text: cut(m && m.text, 600) }] })).filter((m: any) => m.parts[0].text.trim());
   while (hist.length && hist[0].role !== 'user') hist.shift();
-  const task = DOS.test(q) || WRS.test(q), adv = task ? '' : Object.hasOwn(TOP, String(b.adv)) ? String(b.adv) : '', deep = !task && (!!adv || ASKS.test(q)), K = deep ? pick(q, hist.map((h: any) => h.role === 'user' ? h.parts[0].text : '').join(' '), adv) : [], S0 = SYS + (task ? DO : deep ? ADV + '\n\n' + cards(K) + (adv ? `\nموضوع الاستشارة الذي اختاره: ${TOP[adv]}.` : '') : '');
+  const task = DOS.test(q) || WRS.test(q), adv = task ? '' : Object.hasOwn(TOP, String(b.adv)) ? String(b.adv) : '', deep = !task && (!!adv || ASKS.test(q)), K = deep ? pick(q, hist.map((h: any) => h.role === 'user' ? h.parts[0].text : '').join(' '), adv) : [], S0 = SYS + (task ? DO : deep ? ADV + '\n\n' + cards(K) + EX + (adv ? `\nموضوع الاستشارة الذي اختاره: ${TOP[adv]}.` : '') : '');
   const now = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { dateStyle: 'full', timeZone: 'Asia/Riyadh' }).format(new Date()) + '، الموافق ' + new Intl.DateTimeFormat('ar-u-ca-gregory', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Riyadh' }).format(new Date());
   const mk = (n: number) => `\n\nالوقت الآن بتوقيت السعودية: ${now}\n\nمعلومات الموقع:\n${cut(b.kb, n)}` + (b.links ? `\n\nنتائج من زاد المزن لهذا السؤال (الموقع يعرضها تحت ردك، فاكتفِ بالإشارة إليها):\n${cut(b.links, 1500)}` : '');
   const ctx = mk(14000);
   const chat = (n: number, c: number) => hist.slice(-n).map((h: any) => ({ role: h.role === 'user' ? 'user' : 'assistant', content: cut(h.parts[0].text, c) }));
-  const mkb = (think: unknown) => JSON.stringify({ systemInstruction: { parts: [{ text: S0 + ctx }] }, contents: [...hist, { role: 'user', parts: [{ text: q }] }], generationConfig: { temperature: task ? 0.2 : 0.5, maxOutputTokens: deep ? 2600 : task ? 1800 : 900, ...(think as object) }, safetySettings: ['HARM_CATEGORY_HARASSMENT', 'HARM_CATEGORY_HATE_SPEECH', 'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_DANGEROUS_CONTENT'].map((c) => ({ category: c, threshold: c === 'HARM_CATEGORY_SEXUALLY_EXPLICIT' ? 'BLOCK_LOW_AND_ABOVE' : 'BLOCK_MEDIUM_AND_ABOVE' })) });
-  const body = mkb({}), fast = mkb({ thinkingConfig: { thinkingLevel: 'low' } });
+  const mkb = (think: unknown) => JSON.stringify({ systemInstruction: { parts: [{ text: S0 + ctx }] }, contents: [...hist, { role: 'user', parts: [{ text: q }] }], generationConfig: { temperature: task ? 0.2 : 0.5, maxOutputTokens: deep ? 5000 : task ? 1800 : 900, ...(think as object) }, safetySettings: ['HARM_CATEGORY_HARASSMENT', 'HARM_CATEGORY_HATE_SPEECH', 'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_DANGEROUS_CONTENT'].map((c) => ({ category: c, threshold: c === 'HARM_CATEGORY_SEXUALLY_EXPLICIT' ? 'BLOCK_LOW_AND_ABOVE' : 'BLOCK_MEDIUM_AND_ABOVE' })) });
+  const body = mkb({}), fast = mkb({ thinkingConfig: { thinkingLevel: 'low' } }), mid = mkb({ thinkingConfig: { thinkingLevel: 'medium' } });
   // سباق خفيف: إن تأخر النموذج الأول بدأ الذي بعده معه، وأول جواب صالح يُرسل
   const T0 = Date.now();
   const gw = Deno.env.get('AI_GATEWAY_API_KEY') || '';
   const raw = async (m: string) => {
     if (m.startsWith('cf:')) {
       const k = await rpc('guide_ai_take', { p_max: CFMAX }); if (!k) throw new Error(m + ' cap');
-      const r = await fetch(CF, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + k }, body: JSON.stringify({ m: m.slice(3), messages: [{ role: 'system', content: S0 + mk(deep ? 3000 : 4500) + (deep ? STRICT.replace('من جملة إلى أربع جمل قصيرة', 'من ست إلى عشرة أسطر قصيرة، وأكملها إلى آخرها') : task ? STRICT.replace('من جملة إلى أربع جمل قصيرة، بعربية سليمة واضحة', 'النتيجة المطلوبة وحدها، بلغة سليمة') : STRICT) }, ...chat(4, 400), { role: 'user', content: q }] }), signal: AbortSignal.timeout(deep ? 15000 : 10000) });
+      const r = await fetch(CF, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + k }, body: JSON.stringify({ m: m.slice(3), ...(deep ? { max: 1300 } : {}), messages: [{ role: 'system', content: S0 + mk(deep ? 3000 : 4500) + (deep ? STRICT.replace('من جملة إلى أربع جمل قصيرة', 'من ست إلى عشرة أسطر قصيرة، وأكملها إلى آخرها') : task ? STRICT.replace('من جملة إلى أربع جمل قصيرة، بعربية سليمة واضحة', 'النتيجة المطلوبة وحدها، بلغة سليمة') : STRICT) }, ...chat(4, 400), { role: 'user', content: q }] }), signal: AbortSignal.timeout(deep ? 15000 : 10000) });
       if (!r.ok) throw new Error(m + ' ' + r.status);
       const j = await r.json(); if (!j.text || j.f === 'length') throw new Error(m + ' empty ' + j.f); return String(j.text);
     }
@@ -121,7 +136,7 @@ Deno.serve(async (req) => {
       const j = await r.json(); const c = j.choices && j.choices[0]; const t = String((c && c.message && c.message.content) || '').trim();
       if (!t) throw new Error(m + ' empty'); return t;
     }
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: m === 'gemini-3.8-flash' ? fast : body, signal: AbortSignal.timeout(deep ? 16000 : 9000) });
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: b.th && dry ? mkb({ thinkingConfig: { thinkingLevel: String(b.th) } }) : m === 'gemini-3.8-flash' ? fast : deep ? mid : body, signal: AbortSignal.timeout(deep ? 16000 : 9000) });
     if (!r.ok) throw new Error(m + ' ' + r.status);
     const j = await r.json(); const c = j.candidates && j.candidates[0];
     const t = ((c && c.content && c.content.parts) || []).filter((p: any) => !p.thought).map((p: any) => p.text || '').join('').trim();
@@ -130,8 +145,9 @@ Deno.serve(async (req) => {
   // جواب أي نموذج يمر على الفلتر أيضًا، فإن لم ينجح جُرّب الذي بعده
   const one = async (m: string) => { const t = await raw(m); if (await bad(t) !== false) throw new Error(m + ' filtered'); console.log('ok', m, Date.now() - T0); return t; };
   // فحص داخلي لنموذج بعينه: لا يعمل إلا بالمفتاح الداخلي
-  let L = gw ? [...EXTRA, ...ORDER] : deep || task ? ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'cf:gpt', 'gemini-3.1-flash-lite', 'cf:llama'] : ORDER;
-  if (dry && ORDER.includes(String(b.only))) L = [String(b.only)];
+  let L = gw ? [...EXTRA, ...ORDER] : deep ? ['gemini-3.8-flash', 'cf:gpt', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'cf:llama'] : task ? ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'cf:gpt', 'gemini-3.1-flash-lite', 'cf:llama'] : ORDER;
+  if (dry && b.only === 'list') return out(await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } }).then((r) => r.json()).then((j) => (j.models || []).map((x: any) => x.name)));
+  if (dry && /^(gemini-[\w.-]+|gemma-[\w.-]+|cf:\w+)$/.test(String(b.only))) L = [String(b.only)];
   let won = '';
   const text = await new Promise<string>((res) => {
     let i = 0, live = 0, done = false, tm: any;

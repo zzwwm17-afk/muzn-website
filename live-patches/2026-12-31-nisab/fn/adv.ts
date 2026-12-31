@@ -48,12 +48,12 @@ Deno.serve(async (req) => {
   const raw = async (m: string) => {
     if (m.startsWith('cf:')) {
       const k = await rpc('guide_ai_take', { p_max: CFMAX }); if (!k) throw new Error(m + ' cap');
-      const r = await fetch(CF, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + k }, body: JSON.stringify({ m: m.slice(3), messages: [{ role: 'system', content: SX }, { role: 'user', content: user(15) }] }), signal: AbortSignal.timeout(14000) });
+      const r = await fetch(CF, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + k }, body: JSON.stringify({ m: m.slice(3), max: 1300, messages: [{ role: 'system', content: SX }, { role: 'user', content: user(15) }] }), signal: AbortSignal.timeout(14000) });
       if (!r.ok) throw new Error(m + ' ' + r.status);
       const j = await r.json(); if (!j.text || j.f === 'length') throw new Error(m + ' empty ' + j.f); return String(j.text);
     }
     if (!key) throw new Error('off');
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: SX }] }, contents: [{ role: 'user', parts: [{ text: user(60) }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 3500, ...(m === 'gemini-3.8-flash' ? { thinkingConfig: { thinkingLevel: 'low' } } : {}) } }), signal: AbortSignal.timeout(16000) });
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: SX }] }, contents: [{ role: 'user', parts: [{ text: user(60) }] }], generationConfig: { temperature: 0.3, maxOutputTokens: 5000, ...(/^gemini-3/.test(m) ? { thinkingConfig: { thinkingLevel: m === 'gemini-3.8-flash' ? 'low' : 'medium' } } : {}) } }), signal: AbortSignal.timeout(16000) });
     if (!r.ok) throw new Error(m + ' ' + r.status);
     const j = await r.json(); const c = j.candidates && j.candidates[0];
     const t = ((c && c.content && c.content.parts) || []).filter((p: any) => !p.thought).map((p: any) => p.text || '').join('').trim();
