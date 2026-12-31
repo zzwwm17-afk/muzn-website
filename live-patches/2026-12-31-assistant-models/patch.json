@@ -1,0 +1,30 @@
+{
+ "index.html": {
+  "base": "f9a68770ba21c5a3ffeac148b97791f522327f2b06b795c3e632abed6bc2fe8e",
+  "fin": "0fc6d4268cc0205beac46f4ea324d8770dba59639f2c9a20422aa19b9d9f7590",
+  "r": [
+   [
+    "والأسئلة المفتوحة يجيب عنها ذكاء Gemini، فلا",
+    "والأسئلة المفتوحة يجيب عنها ذكاء Gemini ونماذج أخرى تسانده، فلا"
+   ]
+  ]
+ },
+ "privacy.html": {
+  "base": "1c10ed2f295403683261a4d3709f953be7457b85260ea83d4da7ffac29980c7d",
+  "fin": "deb324a349b7c936266fbbcae26e43b4e7bd39d1e02679c2bae1d63178ba7e69",
+  "r": [
+   [
+    "<li>Cloudflare: تمرير المكالمات عند الحاجة.</li>",
+    "<li>Cloudflare: تمرير المكالمات عند الحاجة، وتشغيل نماذج ذكاء مساندة (من إنتاج OpenAI وGoogle وQwen وMeta وMistral) تجيب عن سؤالك للمساعد إذا تأخر Gemini.</li>"
+   ],
+   [
+    "Cloudflare (call relay),",
+    "Cloudflare (call relay, and backup AI models made by OpenAI, Google, Qwen, Meta and Mistral that answer your question to the assistant when Gemini is slow),"
+   ],
+   [
+    "آخر تحديث: 30 ديسمبر 2026",
+    "آخر تحديث: 31 ديسمبر 2026"
+   ]
+  ]
+ }
+}
