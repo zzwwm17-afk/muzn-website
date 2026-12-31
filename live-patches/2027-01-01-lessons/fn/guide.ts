@@ -130,10 +130,11 @@ Deno.serve(async (req) => {
         if (!r.ok) { console.log('ls', m, r.status, (await r.text()).slice(0, 200)); continue; }
         const j = await r.json(); const cd = j.candidates && j.candidates[0];
         const raw = ((cd && cd.content && cd.content.parts) || []).filter((x: any) => !x.thought).map((x: any) => x.text || '').join('').trim();
-        const L = raw.split('\n').map((l: string) => l.trim()).filter(Boolean).map((l: string) => { const g = l.match(/^\W*(\d{1,3}):(\d\d)(?::(\d\d))?\W*\s+(.+)$/); if (!g) return l; let s = g[3] ? +g[1] * 3600 + +g[2] * 60 + +g[3] : +g[1] * 60 + +g[2]; if (s < p * Q) s += p * Q; s = Math.min(s, end); return '[' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + '] ' + g[4]; });
+        const L = raw.split('\n').map((l: string) => l.trim()).filter(Boolean).map((l: string) => { const g = l.match(/^[\s[(*]*(\d{1,3}):(\d\d)(?::(\d\d))?[\])*\s:–-]*(\S.*)$/); if (!g) return l; let s = g[3] ? +g[1] * 3600 + +g[2] * 60 + +g[3] : +g[1] * 60 + +g[2]; if (s < p * Q) s += p * Q; s = Math.min(s, end); return '[' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + '] ' + g[4]; });
         // نص يكرر نفسه أو قصير جدًا ليس تفريغًا، فلا يُحفظ
         const uq = new Set(L.map((l) => l.replace(/^\[[^\]]*\]\s*/, ''))).size;
-        if (!L.length || (L.length > 8 && uq < L.length * 0.6) || cd.finishReason === 'MAX_TOKENS') { console.log('ls', m, 'bad', L.length, uq, cd && cd.finishReason); continue; }
+        const wd = L.join(' ').split(/\s+/).length - L.length;
+        if (!L.length || (L.length > 8 && wd < L.length * 2.5) || (L.length > 8 && uq < L.length * 0.6) || cd.finishReason === 'MAX_TOKENS') { console.log('ls', m, 'bad', L.length, uq, cd && cd.finishReason); continue; }
         const t = L.join('\n').slice(0, 19000); await rpc('crs_tx_put', { p_v: v, p_p: p, p_t: t }); return out({ text: t });
       } catch (e) { console.log('ls', m, String(e).slice(0, 80)); }
     }
