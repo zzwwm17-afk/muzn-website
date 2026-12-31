@@ -109,15 +109,47 @@ Deno.serve(async (req) => {
   const use: any = dry ? { left: 1200 } : await rpc('gd_use', { p_who: /^[0-9a-f-]{36}$/.test(String(b.i || '')) ? 'd' + b.i : 'live-' + net, p_net: 'live-' + net, p_lim: 1200, p_nlim: 21600 });
   if (!use) return out({ error: 'busy' }, 502);
   if (!use.left && use.w) return out({ error: 'limit', w: use.w }, 429);
+  // تفريغ درس: خمس دقائق في كل مرة، من الدروس المسجلة في الموقع وحدها، ويُحفظ الناتج فلا يُعاد
+  if (b.ls) {
+    const v = String(b.ls), p = Math.floor(+b.p), Q = 300, dur = Math.min(43200, Math.max(0, Math.floor(+b.d || 0)));
+    if (!/^[A-Za-z0-9_-]{11}$/.test(v) || !(p >= 0 && p <= 143) || (dur && p * Q >= dur)) return out({ error: 'q' }, 400);
+    const got = async () => { const L: any = await rpc('crs_tx_get', { p_v: v }); const h = Array.isArray(L) ? L.find((x: any) => x.p === p) : null; return h ? h.t : ''; };
+    const c = await got(); if (c) return out({ text: c });
+    const w = await rpc('crs_tx_take', { p_v: v, p_p: p, p_net: net, p_max: 24, p_all: 240 });
+    if (w === 'no') return out({ error: 'q' }, 400);
+    if (w === 'day' || w === 'net') return out({ error: 'limit', w }, 429);
+    if (w === 'has') return out({ text: await got() });
+    if (w !== 'ok') return out({ error: 'busy' }, 502);
+    const end = dur ? Math.min(dur, (p + 1) * Q) : (p + 1) * Q;
+    const body = (x: Record<string, unknown>) => JSON.stringify({ systemInstruction: { parts: [{ text: 'أنت كاتب يفرّغ درسًا علميًا شرعيًا بالعربية. اكتب ما يقوله المتحدث كما نطقه، كلمة بكلمة، بلا تلخيص ولا إعادة صياغة ولا إضافة. قسّم الكلام أسطرًا، كل سطر جملة أو جملتان، وابدأ كل سطر بوقته من بداية هذا المقطع هكذا: [دقيقة:ثانية]. أضف علامات الترقيم. ما لم تسمعه بوضوح ضع مكانه (…) ولا تخمّن. لا تكمل آية ولا حديثًا لم ينطق به كاملًا. إن لم يكن في المقطع كلام فاكتب: [00:00] (لا كلام في هذا الجزء). اكتب التفريغ وحده.' }] }, contents: [{ role: 'user', parts: [{ fileData: { fileUri: 'https://www.youtube.com/watch?v=' + v }, videoMetadata: { startOffset: p * Q + 's', endOffset: end + 's', ...x } }, { text: 'فرّغ كلام هذا المقطع.' }] }], generationConfig: { temperature: 0, maxOutputTokens: 9000, mediaResolution: 'MEDIA_RESOLUTION_LOW' } });
+    const t0 = Date.now();
+    for (const m of ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']) {
+      const lf = 135000 - (Date.now() - t0); if (lf < 20000) break;
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: body({ fps: 0.2 }), signal: AbortSignal.timeout(Math.min(lf, 75000)) });
+        if (!r.ok) { console.log('ls', m, r.status, (await r.text()).slice(0, 200)); continue; }
+        const j = await r.json(); const cd = j.candidates && j.candidates[0];
+        const raw = ((cd && cd.content && cd.content.parts) || []).filter((x: any) => !x.thought).map((x: any) => x.text || '').join('').trim();
+        const L = raw.split('\n').map((l: string) => l.trim()).filter(Boolean).map((l: string) => { const g = l.match(/^\W*(\d{1,3}):(\d\d)(?::(\d\d))?\W*\s+(.+)$/); if (!g) return l; let s = g[3] ? +g[1] * 3600 + +g[2] * 60 + +g[3] : +g[1] * 60 + +g[2]; if (s < p * Q) s += p * Q; s = Math.min(s, end); return '[' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + '] ' + g[4]; });
+        // نص يكرر نفسه أو قصير جدًا ليس تفريغًا، فلا يُحفظ
+        const uq = new Set(L.map((l) => l.replace(/^\[[^\]]*\]\s*/, ''))).size;
+        if (!L.length || (L.length > 8 && uq < L.length * 0.6) || cd.finishReason === 'MAX_TOKENS') { console.log('ls', m, 'bad', L.length, uq, cd && cd.finishReason); continue; }
+        const t = L.join('\n').slice(0, 19000); await rpc('crs_tx_put', { p_v: v, p_p: p, p_t: t }); return out({ text: t });
+      } catch (e) { console.log('ls', m, String(e).slice(0, 80)); }
+    }
+    return out({ error: 'busy' }, 502);
+  }
   // مساعدة القارئ في كتاب: جزء حدده بنفسه، صورة أو نصًا. لا يُحفظ منه شيء
   if (b.bk) {
     const P: Record<string, string> = {
       read: 'انقل النص الظاهر في الصورة كما هو حرفًا حرفًا، بترتيب أسطره، مع التشكيل إن كان ظاهرًا. لا تصحح ولا تكمل ولا تشرح. ما لم يتضح ضع مكانه (…). اكتب النص وحده.',
       exp: 'اشرح معنى النص المحدد من الكتاب بعربية سهلة: معاني الألفاظ الغريبة أولًا إن وجدت، ثم المعنى العام. من ثلاثة إلى ثمانية أسطر قصيرة.',
       ben: 'استخرج من النص المحدد نفسه من فائدة إلى أربع فوائد، كل فائدة في سطر قصير يبدأ بشرطة. لا تزد فائدة لا يدل عليها النص.',
+      sum: 'النص تفريغ آلي لدرس علمي. اكتب أبرز ما ورد فيه من خمس إلى عشر نقاط قصيرة، كل نقطة في سطر يبدأ بشرطة، بترتيب الدرس. لا تزد شيئًا لم يذكره النص.',
+      qz: 'النص تفريغ آلي لدرس علمي. اكتب من خمسة إلى ثمانية أسئلة مراجعة من النص نفسه، وتحت كل سؤال جوابه المختصر كما ورد في النص. ابدأ السؤال بكلمة «س:» والجواب بكلمة «ج:».',
       fit: 'في الصورة أسطر من كتاب عربي تُقرأ من اليمين إلى اليسار، وتحت كل كلمة رقمها باللون الأحمر.',
     };
-    const k = String(b.bk), im = String(b.im || ''), tx = cut(b.x, 1800).trim(), n = Math.min(200, +b.n || 0), a0 = +b.a || 0, b0 = +b.b || 0;
+    const k = String(b.bk), im = String(b.im || ''), tx = cut(b.x, b.bk === 'sum' || b.bk === 'qz' ? 9000 : 1800).trim(), n = Math.min(200, +b.n || 0), a0 = +b.a || 0, b0 = +b.b || 0;
     if (!Object.hasOwn(P, k) || (!im && !tx) || (im && !/^[A-Za-z0-9+/=]{200,88000}$/.test(im)) || (k === 'fit' && !(im && n > 1 && a0 >= 1 && b0 >= a0 && b0 <= n))) return out({ error: 'q' }, 400);
     if (tx && await bad(tx) !== false) return out({ error: 'rude' }, 422);
     const fit = k === 'fit';
