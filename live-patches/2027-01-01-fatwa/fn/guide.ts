@@ -230,6 +230,8 @@ Deno.serve(async (req) => {
     next();
   });
   const rf = refs(text, K);
+  // إن أحال النموذج السؤال إلى أهل العلم فهو سؤال شرعي لم تلتقطه الكلمات، فيُبحث عنه
+  if (text && !task && /(الرئاسة العامة للبحوث|هيئة كبار العلماء|لأهل العلم|أهل العلم المعتمد)/.test(text) && !FATX.test(q)) { const f = await fatwa(q, key, rpc, false, hist.filter((h: any) => h.role === 'user').slice(-1).map((h: any) => h.parts[0].text)[0] || '').catch(() => null); if (f && f.fw && f.fw.length) return out({ ...f, left: use.left }); }
   if (text) return out({ text: btn(rf.t).slice(0, deep ? 3600 : 2500), left: use.left, ...(rf.src.length ? { src: rf.src } : {}), ...(deep ? { adv: 1 } : {}), ...(L.length === 1 ? { m: won } : {}) });
   return out({ error: 'busy' }, 502);
 });
