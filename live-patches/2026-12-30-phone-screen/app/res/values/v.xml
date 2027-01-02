@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources><string name="app">شاشة مَعين</string>
+<style name="T" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@android:color/white</item><item name="android:colorPrimary">#174058</item><item name="android:colorAccent">#174058</item><item name="android:statusBarColor">#174058</item></style></resources>

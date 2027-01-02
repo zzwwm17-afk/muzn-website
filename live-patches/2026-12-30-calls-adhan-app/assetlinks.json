@@ -1,0 +1,14 @@
+[
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "com.maeenalmuzn.screen",
+   "sha256_cert_fingerprints": [
+    "81:CA:83:4A:83:3A:7F:5E:8F:65:D4:80:8A:1F:28:81:40:B9:69:C2:75:E6:71:38:47:4C:62:2F:59:9D:98:B1"
+   ]
+  }
+ }
+]

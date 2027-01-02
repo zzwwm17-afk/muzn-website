@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <!-- شاشة الرد فوق القفل، والاهتزاز مع الرنين -->
+  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+  <uses-permission android:name="android.permission.VIBRATE"/>
+  <application android:label="@string/app" android:icon="@mipmap/app" android:theme="@style/T" android:allowBackup="false" android:supportsRtl="true" android:usesCleartextTraffic="false">
+    <meta-data android:name="asset_statements" android:resource="@string/asset_statements"/>
+    <activity android:name=".Start" android:exported="true" android:theme="@style/S">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <!-- الموقع نفسه بملء الشاشة عبر كروم -->
+    <activity android:name=".Site" android:exported="true" android:theme="@style/S">
+      <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="https://maeen-almuzn.vercel.app/"/>
+      <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/c"/>
+      <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/c"/>
+      <meta-data android:name="android.support.customtabs.trusted.METADATA_SHARE_TARGET" android:resource="@string/share_target"/>
+      <intent-filter><action android:name="android.intent.action.SEND"/><action android:name="android.intent.action.SEND_MULTIPLE"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="image/*"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/plain"/></intent-filter>
+      <intent-filter android:autoVerify="true"><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https" android:host="maeen-almuzn.vercel.app"/></intent-filter>
+    </activity>
+    <!-- إشعارات الموقع يسلّمها كروم لهذه الخدمة بعد التحقق من ملكية الموقع -->
+    <service android:name=".Note" android:exported="true">
+      <meta-data android:name="android.support.customtabs.trusted.SMALL_ICON" android:resource="@drawable/m"/>
+      <intent-filter><action android:name="android.support.customtabs.trusted.TRUSTED_WEB_ACTIVITY_SERVICE"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
+    </service>
+    <activity android:name=".Call" android:exported="false" android:theme="@style/S" android:showWhenLocked="true" android:turnScreenOn="true" android:launchMode="singleInstance" android:excludeFromRecents="true" android:taskAffinity="" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"/>
+    <receiver android:name=".Stop" android:exported="false"/>
+    <!-- ملف صوت الأذان وحده، للقراءة فقط: يقرؤه النظام ليشغّله -->
+    <provider android:name=".Adhan" android:authorities="com.maeenalmuzn.screen.adhan" android:exported="true"/>
+    <activity android:name=".Main" android:exported="true" android:label="@string/cast" android:launchMode="singleTask" android:taskAffinity="com.maeenalmuzn.screen.cast" android:excludeFromRecents="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden">
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="maeenscreen" android:host="share"/></intent-filter>
+    </activity>
+    <service android:name=".Cast" android:exported="false" android:foregroundServiceType="mediaProjection"/>
+  </application>
+</manifest>
