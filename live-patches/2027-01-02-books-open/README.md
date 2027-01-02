@@ -1,6 +1,6 @@
 # 2027-01-02-books-open
 
-Base index.html: db73aa24f9bf… (2027-01-02-fixes2). Result: 9c4cab729561….
+Base index.html: db73aa24f9bf… (2027-01-02-fixes2). Result: see patch.json (fin).
 
 What it changes (only the library books):
 - Tapping a library book opens it in the reader straight away. The PDF is read in parts (HTTP Range) through `/ihb/` for Dar al-Islam books, instead of downloading the whole file first.

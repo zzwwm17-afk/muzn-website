@@ -79,4 +79,4 @@
 ## 2027-01-02-fixes2
 عند تعذّر تحميل كتاب داخل الموقع يظهر زر يفتحه في موقعه الرسمي. مبنية على `5c66c34237df`.
 
-- 2027-01-02-books-open: library books open at once (read in parts), download button saves to «كتبي». Base db73aa24f9bf, result 9c4cab729561.
+- 2027-01-02-books-open: library books open at once (read in parts), download button saves to «كتبي». Base db73aa24f9bf, result in patch.json.
